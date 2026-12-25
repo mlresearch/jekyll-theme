@@ -1,32 +1,37 @@
 ---
 layout: null
 ---
-{% assign sorted = site.posts | sort: 'order' %}{% for post in sorted %}{% capture id %}{{ post.id | remove_first: '/' }}{% endcapture %}
-- title: '{{ post.title | replace: "'", "''" }}'{% if post.abstract %}
-  abstract: '{{ post.abstract | replace: "'", "''"}}'{% endif %}{% if post.note %}
-  note: '{{ post.note | replace: "'", "''" }}'{% endif %}
+{% comment %}
+Text fields join wrapped lines with a space and keep paragraph breaks
+(a blank line) as "\n\n". Liquid has no "\n" escape, so the newline is
+captured literally.
+{% endcomment %}{% capture nl %}
+{% endcapture %}{% assign para = nl | append: nl %}{% assign para_mark = "@@PMLR_PARAGRAPH@@" %}{% assign sorted = site.posts | sort: 'order' %}{% for post in sorted %}{% capture id %}{{ post.id | remove_first: '/' }}{% endcapture %}{% assign title = post.title | default: "" | replace: nl, " " %}{% assign abstract = post.abstract | replace: para, para_mark | replace: nl, " " | replace: para_mark, para %}{% assign note = post.note | replace: para, para_mark | replace: nl, " " | replace: para_mark, para %}
+- title: {{ title | jsonify }}{% if post.abstract %}
+  abstract: {{ abstract | jsonify }}{% endif %}{% if post.note %}
+  note: {{ note | jsonify }}{% endif %}
   volume: {{ post.volume }}
   URL: {{site.url}}{{site.baseurl}}{{ post.url }}{% if post.doi %}
   DOI: {{ post.doi }}{% endif %}{% if post.pdf %}
   PDF: {{ post.pdf }}{% endif %}
   edit: https://github.com/{{ site.github_username }}/{% if site.github.repository %}{{ site.github.repository }}{% else %}{{ site.baseurl }}{% endif %}/edit/{% if site.github.repository contains 'github.io' %}master{% else %}gh-pages{% endif %}/{{ post.path }}{% if post.number %}
   issue: {{ post.number }}{% endif %}{% if post.series %}
-  series: '{{ post.series }}'{% endif %}
-  container-title: '{{ post.container-title | replace: "'", "''" }}'
-  publisher: '{{ post.publisher | replace: "'", "''" }}'
+  series: {{ post.series | jsonify }}{% endif %}
+  container-title: {{ post.container-title | default: "" | jsonify }}
+  publisher: {{ post.publisher | default: "" | jsonify }}
   author: {% for person in post.author %}
-  - given: {{ person.given }}{% if person.prefix %}
-    prefix: {{ person.prefix }}{% endif %}
-    family: {{ person.family }}{% if person.suffix %}
-    suffix: {{ person.suffix }}{% endif %}{% if person.orcid %}
-    orcid: {{ person.orcid }}{% endif %}{% endfor %}
+  - given: {{ person.given | jsonify }}{% if person.prefix %}
+    prefix: {{ person.prefix | jsonify }}{% endif %}
+    family: {{ person.family | jsonify }}{% if person.suffix %}
+    suffix: {{ person.suffix | jsonify }}{% endif %}{% if person.orcid %}
+    orcid: {{ person.orcid | jsonify }}{% endif %}{% endfor %}
   editor: {% for person in site.editor %}
-  - given: {{ person.given }}{% if person.prefix %}
-    prefix: {{ person.prefix }}{% endif %}
-    family: {{ person.family }}{% if person.suffix %}
-    suffix: {{ person.suffix }}{% endif %}{% if person.orcid %}
-    orcid: {{ person.orcid }}{% endif %}{% endfor %}{% if post.address %}
-  address: {{ post.address }}{% endif %}
+  - given: {{ person.given | jsonify }}{% if person.prefix %}
+    prefix: {{ person.prefix | jsonify }}{% endif %}
+    family: {{ person.family | jsonify }}{% if person.suffix %}
+    suffix: {{ person.suffix | jsonify }}{% endif %}{% if person.orcid %}
+    orcid: {{ person.orcid | jsonify }}{% endif %}{% endfor %}{% if post.address %}
+  address: {{ post.address | jsonify }}{% endif %}
   page: {{ post.page }}
   id: {{ id }}{% if post.type %}
   type: {{ post.type }}{% endif %}
