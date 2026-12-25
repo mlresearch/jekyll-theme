@@ -2,11 +2,11 @@
 layout: null
 ---
 {% comment %}
-Text fields join wrapped lines with a space and keep paragraph breaks
-(a blank line) as "\n\n". Liquid has no "\n" escape, so the newline is
-captured literally.
+Text fields join wrapped lines (and any stray CRs) with a space and keep
+paragraph breaks (blank lines) as "\n\n". Liquid has no "\n" escape, so
+the newline is captured literally.
 {% endcomment %}{% capture nl %}
-{% endcapture %}{% assign para = nl | append: nl %}{% assign para_mark = "@@PMLR_PARAGRAPH@@" %}{% assign sorted = site.posts | sort: 'order' %}{% for post in sorted %}{% capture id %}{{ post.id | remove_first: '/' }}{% endcapture %}{% assign title = post.title | default: "" | replace: nl, " " %}{% assign abstract = post.abstract | replace: para, para_mark | replace: nl, " " | replace: para_mark, para %}{% assign note = post.note | replace: para, para_mark | replace: nl, " " | replace: para_mark, para %}
+{% endcapture %}{% assign para = nl | append: nl %}{% assign sorted = site.posts | sort: 'order' %}{% for post in sorted %}{% capture id %}{{ post.id | remove_first: '/' }}{% endcapture %}{% assign title = post.title | default: "" | normalize_whitespace %}{%- capture abstract -%}{%- assign raw_paras = post.abstract | split: para -%}{%- assign first_p = true -%}{%- for raw_p in raw_paras -%}{%- assign p = raw_p | normalize_whitespace -%}{%- if p != "" -%}{%- unless first_p -%}{{ para }}{%- endunless -%}{{ p }}{%- assign first_p = false -%}{%- endif -%}{%- endfor -%}{%- endcapture -%}{%- capture note -%}{%- assign raw_paras = post.note | split: para -%}{%- assign first_p = true -%}{%- for raw_p in raw_paras -%}{%- assign p = raw_p | normalize_whitespace -%}{%- if p != "" -%}{%- unless first_p -%}{{ para }}{%- endunless -%}{{ p }}{%- assign first_p = false -%}{%- endif -%}{%- endfor -%}{%- endcapture %}
 - title: {{ title | jsonify }}{% if post.abstract %}
   abstract: {{ abstract | jsonify }}{% endif %}{% if post.note %}
   note: {{ note | jsonify }}{% endif %}

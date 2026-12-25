@@ -4,11 +4,14 @@
   <div id="info">
     {%-if layout=='article'-%}{% if journal %}<i>{{ journal }}</i>{%endif%}{%endif%}{%-if layout=='inproceedings'-%}{%-if container-title-%}<i>{{ container-title }}</i>{%-endif-%}{%-endif-%}{%-if publisher or volume-%},&nbsp;{%-endif-%}{%if publisher %}{{ publisher }} {%endif%}{%-if volume -%}{{ volume }}{%-if number-%}({{number}}){%-endif-%}{%-endif-%}{%-if firstpage-%}:{{ firstpage }}{%-if lastpage-%}-{{ lastpage }}{%-endif-%}{%-endif-%}{%-if issued.date-parts or year or date-%},&nbsp;{%-endif-%}{%-if issued-%}{{ issued.date-parts.first }}{%-elsif year-%}{{ year }}{%-elsif date-%}{{ date | date: "%Y" }}{%-endif-%}.
   </div> <!-- info -->
-  {% if abstract %}
+  {% if abstract %}{% capture nl %}
+{% endcapture %}{% assign para = nl | append: nl %}{% assign raw_paras = abstract | split: para %}{% assign clean_paras = "" | split: "" %}{% for raw_p in raw_paras %}{% assign p = raw_p | normalize_whitespace %}{% if p != "" %}{% assign clean_paras = clean_paras | push: p %}{% endif %}{% endfor %}
   <h4>Abstract</h4>
-  <div id="abstract" class="abstract">
-    {{ abstract }}
-  </div>{% endif %}
+  <div id="abstract" class="abstract">{% if clean_paras.size > 1 %}{% for p in clean_paras %}
+    <p>{{ p }}</p>{% endfor %}
+  {% else %}
+    {{ clean_paras.first }}
+  {% endif %}</div>{% endif %}
   <h4>Cite this Paper</h4>
 {% include copy_sections.html %}
   {% if pdf or arxiv or website or html or openreview or software or supplementary or video or page.extras %}

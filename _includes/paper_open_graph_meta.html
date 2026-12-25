@@ -3,7 +3,7 @@
 
 {%-endif-%}
 <meta property="og:title" content="{{ page.title }}"/>
-<meta property="og:description" content="{{ page.abstract | truncate: 200 }}"/>
+<meta property="og:description" content="{{ page.abstract | normalize_whitespace | truncate: 200 }}"/>
 <meta property="og:type" content="article"/>
 
 {%-if page.date-%}

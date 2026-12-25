@@ -16,5 +16,5 @@
 %U {{ url }}{%endif%}{%if volume%}
 %V {{ volume }}{%endif%}{%if number%}
 %N {{ number }}{%endif%}{%if abstract%}
-%X {{ abstract }}{%endif%}{% if note %}
-%Z {{ note }}{% endif %}
+%X {{ abstract | normalize_whitespace }}{%endif%}{% if note %}
+%Z {{ note | normalize_whitespace }}{% endif %}
