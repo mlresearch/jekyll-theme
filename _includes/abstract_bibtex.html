@@ -1,0 +1,26 @@
+{%- comment -%}
+Convert published abstract HTML back to LaTeX for BibTeX export.
+Sets bib_abstract. Does not change abstract, so RIS/EndNote/HTML stay as published.
+Math is left alone: only the HTML tags introduced for text-mode markup are rewritten.
+{%- endcomment -%}
+{%- assign bib_abstract = abstract | default: '' -%}
+{%- if bib_abstract != '' -%}
+{%- assign sc_chunks = bib_abstract | split: '<span style="font-variant: small-caps;">' -%}
+{%- capture bib_abstract -%}
+{{- sc_chunks[0] -}}
+{%- for chunk in sc_chunks offset: 1 -%}
+{%- assign sc_bits = chunk | split: '</span>' -%}
+\textsc{ {{- sc_bits[0] -}} }
+{%- assign sc_rest = chunk | remove_first: sc_bits[0] | remove_first: '</span>' -%}
+{{- sc_rest -}}
+{%- endfor -%}
+{%- endcapture -%}
+{%- assign bib_abstract = bib_abstract | replace: '<strong>', '\textbf{' | replace: '</strong>', '}' -%}
+{%- assign bib_abstract = bib_abstract | replace: '<em>', '\emph{' | replace: '</em>', '}' -%}
+{%- assign bib_abstract = bib_abstract | replace: '<i>', '\textit{' | replace: '</i>', '}' -%}
+{%- assign bib_abstract = bib_abstract | replace: '<u>', '\underline{' | replace: '</u>', '}' -%}
+{%- assign bib_abstract = bib_abstract | replace: '<ol style="list-style-type: none;">', '\begin{enumerate}' | replace: '<ol>', '\begin{enumerate}' | replace: '</ol>', '\end{enumerate}' -%}
+{%- assign bib_abstract = bib_abstract | replace: '<ul>', '\begin{itemize}' | replace: '</ul>', '\end{itemize}' -%}
+{%- assign bib_abstract = bib_abstract | replace: '<li>', '\item ' | replace: '</li>', '' -%}
+{%- assign bib_abstract = bib_abstract | replace: '<br><br>', ' ' | replace: '<br>', ' ' -%}
+{%- endif -%}
